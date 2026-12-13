@@ -3,7 +3,7 @@
 // Chocolate Doom, compiled to WebAssembly from cloudflare/doom-wasm (GPL-2.0).
 'use strict';
 
-const ENGINE_V = '67e3e4683b';   // set by tools/build.sh from the engine's hash
+const ENGINE_V = '66c8d2ed60';   // set by tools/build.sh from the engine's hash
 const WAD_V = '0.13.0';            // the Freedoom release in wads/
 const CACHE = 'freedoom-web';      // Cache Storage name: the engine and the WADs
 const GAMES = { 1: 'freedoom1.wad', 2: 'freedoom2.wad' };

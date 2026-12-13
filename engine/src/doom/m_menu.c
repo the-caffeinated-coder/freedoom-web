@@ -681,10 +681,18 @@ void M_SaveSelect(int choice)
     {
         savegamestrings[choice][0] = 0;
 
+        // freedoom-web: always suggest the map's name, as Chocolate Doom does
+        // for a joypad. A touch screen has no keyboard to type a name with,
+        // and a save with an empty name is refused. A keyboard can still
+        // backspace over it.
+#ifdef __EMSCRIPTEN__
+        SetDefaultSaveName(choice);
+#else
         if (joypadSave)
         {
             SetDefaultSaveName(choice);
         }
+#endif
     }
     saveCharIndex = strlen(savegamestrings[choice]);
 }
