@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freedoom in the browser · Phase 1 and Phase 2 · The Caffeinated Coder</title>
+<meta name="description" content="Play Freedoom: Phase 1 and Phase 2 right in the browser, on a desktop or a phone. Free, open-source first-person shooter campaigns on the classic engine. No ads, no trackers, no accounts.">
+<link rel="canonical" href="https://the-caffeinated-coder.github.io/freedoom-web/">
+<meta name="theme-color" content="#0f1114">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Caffeinated Coder">
+<meta property="og:title" content="Freedoom in the browser">
+<meta property="og:description" content="Phase 1 and Phase 2, free and open source, playable on a desktop or a phone. Nothing to install, no account.">
+<meta property="og:url" content="https://the-caffeinated-coder.github.io/freedoom-web/">
+<meta property="og:image" content="https://the-caffeinated-coder.github.io/freedoom-web/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- Page code: MIT, Charles Kase. Font: Press Start 2P (SIL OFL 1.1, fonts/OFL-PressStart2P.txt). Loads nothing from other sites. -->
+<style>
+@font-face{font-family:'PS2P';src:url('fonts/press-start-2p-latin-400-normal.woff2') format('woff2');font-display:swap}
+:root{--bg:#0f1114;--bg2:#15181d;--steel:#1a1d22;--steel2:#2d323a;--edge:#4a515c;--ink:#ece6d8;--dim:#9aa3ad;--amber:#ffd23a;--cream:#ecc285;--cyan:#3fd0e4;--red:#ff5a4a;--px:'PS2P',ui-monospace,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,Ubuntu,'Noto Sans',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--cyan)}
+a:hover{color:var(--amber)}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.hazard{height:10px;background:repeating-linear-gradient(-45deg,#dca100 0 12px,#0f1114 12px 24px)}
+header{border-bottom:2px solid #000;background:var(--bg2)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:14px 0}
+nav .mark{font:normal 12px var(--px);color:var(--amber);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav a{color:var(--dim);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--ink)}
+.cup{width:22px;height:22px;flex:none}
+h1,h2,h3{font-family:var(--px);font-weight:400;line-height:1.35;margin:0}
+h1{font-size:clamp(24px,5vw,44px);color:var(--red);text-shadow:4px 4px 0 #4a0d08,8px 8px 0 #000;letter-spacing:2px}
+h2{font-size:18px;color:var(--amber);margin-bottom:18px}
+h3{font-size:14px;color:var(--ink)}
+.hero{padding:40px 0 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 30px;align-items:end}
+.hero p{max-width:62ch;font-size:18px;color:#d5cfc2;margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{font:normal 10px var(--px);color:var(--cream);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--steel2);background:var(--steel);padding:9px 11px}
+.play{padding:0 0 40px}
+.frame{position:relative;aspect-ratio:4/3;width:min(100%,960px);margin-inline:auto;background:#000;border:2px solid #000;box-shadow:0 0 0 2px var(--steel2),0 18px 50px rgba(0,0,0,.55)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.under{width:min(100%,960px);margin:14px auto 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.under small{color:var(--dim);font-size:14px;margin-left:auto}
+section{padding:40px 0}
+section.alt{background:var(--bg2);border-block:2px solid #000}
+.lead{color:var(--dim);margin:-6px 0 22px;max-width:72ch}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--steel);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--steel2);display:flex;flex-direction:column;min-width:0}
+.card img{display:block;width:100%;height:auto;border-bottom:2px solid #000}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card p{margin:0;color:#d5cfc2}
+.btn{font:normal 11px var(--px);text-decoration:none;color:var(--ink);background:#15181d;border:2px solid #000;box-shadow:inset -2px -2px 0 #2d323a,inset 2px 2px 0 #4a515c;padding:12px 14px;display:inline-block;cursor:pointer}
+.btn:hover,.btn:focus-visible{background:#3f2816;color:var(--amber);outline:none}
+.btn.go{background:var(--amber);color:#1c120b;box-shadow:inset -2px -2px 0 #a87200,inset 2px 2px 0 #ffe58a}
+.btn.go:hover,.btn.go:focus-visible{background:#ffe07a;color:#1c120b}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:2px solid #000;vertical-align:top}
+th{font:normal 10px/1.8 var(--px);color:var(--cream);width:34%;font-weight:400}
+td{color:#d5cfc2}
+kbd{font:12px ui-monospace,'DejaVu Sans Mono',Menlo,monospace;color:var(--ink);background:#0b0c0f;border:1px solid var(--edge);border-bottom-width:2px;padding:1px 6px;white-space:nowrap}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.tables .card{padding:6px 8px 10px}
+.tables h3{padding:14px 12px 8px;color:var(--amber)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.why div{border:2px dashed var(--edge);padding:16px}
+.why b{display:block;font:normal 11px/1.6 var(--px);color:var(--cream);margin-bottom:8px}
+.why span{color:var(--dim);font-size:15px}
+.credits{columns:2;column-gap:40px;color:#d5cfc2;font-size:15px}
+.credits p{margin:0 0 14px;break-inside:avoid}
+.credits b{color:var(--ink)}
+.fine{color:var(--dim);font-size:14px;margin-top:10px}
+footer{padding:26px 0 30px;color:var(--dim);font-size:14px;border-top:2px solid #000;background:var(--bg2)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:baseline}
+footer .mark{font:normal 11px var(--px);color:var(--amber);margin-right:auto;text-decoration:none}
+@media(max-width:900px){.two,.tables{grid-template-columns:minmax(0,1fr)}.why{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}.credits{columns:1}}
+@media(max-width:520px){nav{gap:6px 16px}nav a.wide{display:none}.hero{padding:28px 0 18px}.hero p{font-size:16px}nav .mark span{display:none}th{width:40%}.under small{margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<header>
+  <nav class="wrap" aria-label="Sections">
+    <a class="mark" href="/"><svg class="cup" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ecc285" d="M1 4h7v5H2v-1H1z"/><path fill="#3f2816" d="M2 4h5v1H2z"/><path fill="#ecc285" d="M8 5h2v3H8V7h1V6H8z"/><path fill="#9aa3ad" d="M3 1h1v2H3zM5 0h1v3H5z"/><path fill="#0f1114" d="M1 9h7v1H1z"/></svg><span>THE CAFFEINATED CODER</span></a>
+    <a href="#play">Play</a><a href="#games">Games</a><a href="#controls">Controls</a><a class="wide" href="#credits">Credits</a>
+    <a href="https://github.com/the-caffeinated-coder/freedoom-web">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>FREEDOOM</h1>
+    <p>Two complete first-person shooter campaigns, free and open source, playable right here on a desktop or a phone. Freedoom is a community project that has spent more than twenty years making its own levels, monsters, weapons, sounds and music for the classic engine.</p>
+  </div>
+  <div class="chips"><span>NO ADS</span><span>NO TRACKERS</span><span>NO ACCOUNTS</span><span>OPEN SOURCE</span></div>
+</div>
+
+<div class="wrap play" id="play">
+  <div class="frame"><iframe id="game" src="play.html" title="Freedoom" allow="fullscreen; autoplay"></iframe></div>
+  <div class="under">
+    <button class="btn go" id="full" type="button">FULL SCREEN</button>
+    <a class="btn" href="play.html">NEW TAB</a>
+    <small>About 11 MB the first time. Your browser keeps it for next time.</small>
+  </div>
+</div>
+
+<section id="games" class="alt">
+  <div class="wrap">
+    <h2>Two games</h2>
+    <p class="lead">Both are Freedoom 0.13.0, the project's current release. Each is a full game data file (an IWAD) for the engine, so mods made for the original games mostly work with them too.</p>
+    <div class="two">
+      <article class="card">
+        <img src="img/phase1.jpg" alt="Freedoom Phase 1: a hangar with hazard-striped floors and server shelving, the pistol raised" width="640" height="480" loading="lazy">
+        <div class="body">
+          <h3>Phase 1</h3>
+          <p>Four episodes of nine maps each, in the shape of the original game. Pick an episode and a skill level and start at its first map.</p>
+        </div>
+      </article>
+      <article class="card">
+        <img src="img/phase2.jpg" alt="Freedoom Phase 2: a courtyard of stone and steel under a brown sky" width="640" height="480" loading="lazy">
+        <div class="body">
+          <h3>Phase 2</h3>
+          <p>Thirty-two maps in one long campaign, in the shape of the sequel, with its bigger set of monsters and weapons.</p>
+        </div>
+      </article>
+    </div>
+    <p class="fine" style="margin-top:22px"><b style="color:var(--ink)">Have the originals?</b> Pick YOUR WAD on the title screen and load your own DOOM.WAD, DOOM2.WAD, TNT.WAD, PLUTONIA.WAD or the shareware DOOM1.WAD. Your browser reads the file; it's never uploaded anywhere.</p>
+  </div>
+</section>
+
+<section id="controls">
+  <div class="wrap">
+    <h2>Controls</h2>
+    <p class="lead">Running is always on. Saved games and settings stay in this browser, one set per game.</p>
+    <div class="tables">
+      <div class="card">
+        <h3>Keyboard and mouse</h3>
+        <table>
+          <tr><th>MOVE</th><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, or <kbd>↑</kbd> <kbd>↓</kbd></td></tr>
+          <tr><th>TURN</th><td>The mouse (click the game to capture it), or <kbd>←</kbd> <kbd>→</kbd></td></tr>
+          <tr><th>FIRE</th><td>Left mouse button or <kbd>Ctrl</kbd></td></tr>
+          <tr><th>USE</th><td>Doors and switches: <kbd>Space</kbd>, <kbd>E</kbd> or the right mouse button</td></tr>
+          <tr><th>WEAPONS</th><td><kbd>1</kbd>–<kbd>7</kbd>, <kbd>[</kbd> <kbd>]</kbd> or the wheel</td></tr>
+          <tr><th>MAP</th><td><kbd>Tab</kbd></td></tr>
+          <tr><th>MENU</th><td><kbd>Esc</kbd>. Save <kbd>F2</kbd>, load <kbd>F3</kbd>, quick save <kbd>F6</kbd>, quick load <kbd>F9</kbd></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Touch</h3>
+        <table>
+          <tr><th>MOVE</th><td>Left thumb: a stick appears where you touch</td></tr>
+          <tr><th>TURN</th><td>Drag anywhere on the right</td></tr>
+          <tr><th>FIRE</th><td>Hold FIRE. Drag it to turn while you shoot</td></tr>
+          <tr><th>USE</th><td>Tap USE at doors and switches</td></tr>
+          <tr><th>WEAPONS</th><td>WPN picks the next one</td></tr>
+          <tr><th>MAP, MENU</th><td>MAP shows the map. MENU opens the menu, where the stick moves, FIRE is OK and USE goes back</td></tr>
+        </table>
+      </div>
+    </div>
+    <p class="fine">Phones go full screen and turn sideways when a game starts. On an iPhone the game opens in its own page instead.</p>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <h2>How it's built</h2>
+    <div class="why">
+      <div><b>THE ORIGINAL FEEL</b><span>The engine is Chocolate Doom, built to play as closely as possible like the 1990s game, compiled to WebAssembly. The music comes from an emulated FM synth chip, the way a sound card of the time played it.</span></div>
+      <div><b>LIGHT ON PURPOSE</b><span>Each game file is packed down to about 10 MB, and the engine to under 1 MB. Your browser keeps them, so the second visit loads almost nothing.</span></div>
+      <div><b>NOTHING ELSE</b><span>No ads, no trackers, no accounts, and nothing loaded from other sites. Everything is in <a href="https://github.com/the-caffeinated-coder/freedoom-web">one public repo</a>.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="credits">
+  <div class="wrap">
+    <h2>Credits and licences</h2>
+    <div class="credits">
+      <p><b>Freedoom</b> 0.13.0, by the <a href="wads/CREDITS-freedoom.txt">Freedoom contributors</a> (music: <a href="wads/CREDITS-MUSIC-freedoom.txt">credits</a>). BSD 3-clause licence: <a href="wads/COPYING-freedoom.txt">COPYING</a>. <a href="https://freedoom.github.io/">freedoom.github.io</a></p>
+      <p><b>Chocolate Doom</b>, by Simon Howard and contributors, from the source id Software released in 1997. GNU GPL version 2. <a href="https://github.com/chocolate-doom/chocolate-doom">github.com/chocolate-doom</a></p>
+      <p><b>The WebAssembly port</b>, by Cloudflare (<a href="https://github.com/cloudflare/doom-wasm">cloudflare/doom-wasm</a>), GNU GPL version 2. This site's build of it, with its changes, is in <a href="https://github.com/the-caffeinated-coder/freedoom-web/tree/main/engine">engine/</a>.</p>
+      <p><b>This page</b>, by The Caffeinated Coder, MIT licence. Font: Press Start 2P by CodeMan38, <a href="fonts/OFL-PressStart2P.txt">SIL Open Font License</a>.</p>
+    </div>
+    <p class="fine">Not affiliated with or endorsed by id Software, ZeniMax Media or the Freedoom project. DOOM is a registered trademark of ZeniMax Media Inc.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="mark" href="/">THE CAFFEINATED CODER</a>
+    <span><a href="/">More games</a></span>
+    <span>No cookies, no analytics.</span>
+    <span><a href="https://github.com/the-caffeinated-coder/freedoom-web">Page source</a></span>
+  </div>
+</footer>
+<div class="hazard"></div>
+<script>
+// Full screen for the embedded game, and pause it when it scrolls out of view.
+(function () {
+  var f = document.getElementById('game'), b = document.getElementById('full');
+  b.addEventListener('click', function () { var r = f.requestFullscreen || f.webkitRequestFullscreen; if (r) r.call(f); else location.href = 'play.html'; f.focus(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
+    if (!e[0].isIntersecting && f.contentWindow) f.contentWindow.postMessage('pause', location.origin);
+  }, { threshold: 0.25 }).observe(f);
+})();
+</script>
+</body>
+</html>

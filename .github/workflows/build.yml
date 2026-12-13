@@ -1,0 +1,37 @@
+# Rebuilds the engine from engine/ with Ubuntu 24.04's emscripten and checks that the
+# result matches the committed site/engine/ (the binary on the site comes from this source).
+name: Build engine
+
+on:
+  push:
+    paths: ['engine/**', 'tools/build.sh', 'tools/seed-ports.sh', 'tools/stamp.py', '.github/workflows/build.yml']
+  pull_request:
+    paths: ['engine/**', 'tools/build.sh', 'tools/seed-ports.sh', 'tools/stamp.py', '.github/workflows/build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install emscripten 3.1.6 and autotools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq emscripten automake autoconf libtool
+      - name: Note what's committed
+        run: |
+          sha256sum site/engine/engine.js > /tmp/committed.txt
+          gzip -dc site/engine/engine.wasm.gz | sha256sum >> /tmp/committed.txt
+      - name: Build
+        run: tools/build.sh
+      - name: Compare
+        run: |
+          sha256sum site/engine/engine.js > /tmp/built.txt
+          gzip -dc site/engine/engine.wasm.gz | sha256sum >> /tmp/built.txt
+          paste /tmp/committed.txt /tmp/built.txt
+          diff /tmp/committed.txt /tmp/built.txt && echo "The committed engine matches this source."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine
+          path: site/engine/

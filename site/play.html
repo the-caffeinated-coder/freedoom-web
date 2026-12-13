@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Freedoom · play in the browser</title>
+<meta name="description" content="Freedoom: Phase 1 and Phase 2, playable in the browser. Free and open source.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="img/icon.png" type="image/png">
+<!-- Page code: MIT, Charles Kase. The engine (engine/) is Chocolate Doom via cloudflare/doom-wasm, GPL-2.0. Freedoom: BSD 3-clause. Loads nothing from other sites. -->
+<style>
+@font-face{font-family:'PS2P';src:url('fonts/press-start-2p-latin-400-normal.woff2') format('woff2');font-display:swap}
+:root{--steel:#1a1d22;--steel2:#2d323a;--edge:#4a515c;--ink:#ece6d8;--dim:#9aa3ad;--amber:#ffd23a;--cream:#ecc285;--red:#ff5a4a;--px:'PS2P',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Ubuntu,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#box{position:relative;aspect-ratio:4/3;width:min(100vw,calc(100vh * 4 / 3));max-height:100vh;background:#000}
+#canvas{display:block;width:100%!important;height:100%!important;outline:none}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#2a1310 0,#0b0607 55%,#000 100%)}
+.hidden{display:none!important}
+h1{font:normal clamp(26px,6.5vw,52px)/1.1 var(--px);color:var(--red);margin:0;text-shadow:3px 3px 0 #4a0d08,6px 6px 0 #000;letter-spacing:2px}
+.sub{font:normal 10px var(--px);color:var(--cream);margin:0}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(760px,100%)}
+.pick{font:inherit;color:var(--ink);background:var(--steel);border:2px solid #000;box-shadow:inset -3px -3px 0 #0b0c0f,inset 3px 3px 0 var(--edge);padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.pick b{font:normal 13px var(--px);color:var(--amber)}
+.pick span{font-size:13px;color:var(--dim);line-height:1.4}
+.pick:hover,.pick:focus-visible{background:#3a1512;outline:none}
+.pick:hover b,.pick:focus-visible b{color:#fff}
+.pick.own input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.note{font-size:13px;color:var(--dim);margin:0;max-width:60ch}
+.note.err{color:var(--red)}
+.bar{width:min(420px,80vw);height:18px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--steel2);background:#0b0c0f;padding:3px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--red) 0 10px,#c23a2c 10px 12px)}
+#lt{font:normal 14px var(--px);color:var(--amber)}
+#ls{font-size:13px;color:var(--dim);min-height:1.5em}
+.btn{font:normal 11px var(--px);color:var(--ink);background:#15181d;border:2px solid #000;box-shadow:inset -2px -2px 0 #2d323a,inset 2px 2px 0 #4a515c;padding:12px 14px;cursor:pointer}
+.btn:hover{background:#3a1512;color:var(--amber)}
+pre#elog{max-width:min(720px,92vw);max-height:30vh;overflow:auto;text-align:left;font:12px/1.5 ui-monospace,monospace;color:#ffb3a8;background:#0b0c0f;border:2px solid #000;padding:10px;margin:0;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+#fs{position:fixed;right:10px;top:10px;z-index:30;width:40px;height:40px;padding:0;background:rgba(21,24,29,.7);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--steel2);cursor:pointer}
+#fs svg{width:20px;height:20px;display:block;margin:auto}
+#fs:hover{background:#3a1512}
+body.playing.touch #fs{right:auto;left:calc(env(safe-area-inset-left) + 76px);top:10px}
+/* touch controls */
+#touch{position:fixed;inset:0;z-index:20;touch-action:none}
+#zstick{position:absolute;left:0;top:0;bottom:0;width:42%}
+#zlook{position:absolute;right:0;top:0;bottom:0;width:58%}
+.knob{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(236,230,216,.35);background:rgba(0,0,0,.18);pointer-events:none}
+.knob i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(236,230,216,.35)}
+.tb{position:absolute;font:normal 10px var(--px);color:rgba(255,255,255,.92);background:rgba(21,24,29,.55);border:2px solid rgba(0,0,0,.8);box-shadow:inset 0 0 0 2px rgba(74,81,92,.7);display:flex;align-items:center;justify-content:center;touch-action:none}
+.tb.on{background:rgba(255,90,74,.55)}
+#t-fire{right:calc(env(safe-area-inset-right) + 30px);bottom:20px;width:96px;height:96px;border-radius:50%;font-size:11px}
+#t-use{right:calc(env(safe-area-inset-right) + 45px);bottom:128px;width:66px;height:66px;border-radius:50%}
+#t-wpn{right:calc(env(safe-area-inset-right) + 18px);bottom:206px;width:64px;height:44px}
+#t-map{right:calc(env(safe-area-inset-right) + 90px);bottom:206px;width:56px;height:44px}
+#t-menu{left:calc(env(safe-area-inset-left) + 10px);top:10px;width:56px;height:40px}
+#t-yes{right:calc(env(safe-area-inset-right) + 90px);bottom:270px;width:64px;height:44px}
+#t-no{right:calc(env(safe-area-inset-right) + 18px);bottom:270px;width:64px;height:44px}
+#touch.menu #t-wpn,#touch.menu #t-map{display:none}
+#touch.prompt #t-yes,#touch.prompt #t-no{bottom:206px}
+#touch:not(.prompt) #t-yes,#touch:not(.prompt) #t-no{display:none}
+@media(max-height:330px){h1,.sub,body:not(.playing) #fs{display:none}.note{font-size:11px}.pick{padding:8px 10px}.pick span{font-size:12px}}
+@media(max-width:620px),(max-height:420px){.picks{grid-template-columns:minmax(0,1fr)}.pick{padding:12px 10px;flex-direction:row;justify-content:space-between;text-align:left}.pick b{flex:none}.screen{gap:10px}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="box"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()" aria-label="Game screen"></canvas></div></div>
+
+<div id="title" class="screen">
+  <h1>FREEDOOM</h1>
+  <p class="sub">PICK A GAME</p>
+  <div class="picks">
+    <button class="pick" data-game="1"><b>PHASE 1</b><span>Four episodes of nine maps</span></button>
+    <button class="pick" data-game="2"><b>PHASE 2</b><span>32 maps in one long campaign</span></button>
+    <label class="pick own" tabindex="0"><b>YOUR WAD</b><span>Your own copy of Doom or Doom II. It stays on this device.</span><input type="file" id="wadfile" accept=".wad,.WAD"></label>
+  </div>
+  <p class="note" id="note">Saved games stay in this browser.</p>
+</div>
+
+<div id="loading" class="screen hidden">
+  <b id="lt">LOADING</b>
+  <div class="bar"><i id="lb"></i></div>
+  <span id="ls"></span>
+</div>
+
+<div id="failed" class="screen hidden">
+  <b id="ft" style="font:normal 14px var(--px);color:var(--red)">IT STOPPED</b>
+  <p class="note" id="fm"></p>
+  <pre id="elog" class="hidden"></pre>
+  <button class="btn" id="fback">BACK</button>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="zstick"></div>
+  <div id="zlook"></div>
+  <div class="knob hidden" id="knob"><i></i></div>
+  <div class="tb" id="t-menu">MENU</div>
+  <div class="tb" id="t-map">MAP</div>
+  <div class="tb" id="t-wpn">WPN</div>
+  <div class="tb" id="t-use">USE</div>
+  <div class="tb" id="t-fire">FIRE</div>
+  <div class="tb" id="t-yes">YES</div>
+  <div class="tb" id="t-no">NO</div>
+</div>
+
+<button id="fs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ece6d8" d="M0 0h4v1H1v3H0zM6 0h4v4H9V1H6zM0 6h1v3h3v1H0zM9 6h1v4H6V9h3z"/></svg></button>
+
+<script src="js/play.js?v=5095161ac7"></script>
+</body>
+</html>
